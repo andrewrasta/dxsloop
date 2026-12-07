@@ -187,7 +187,11 @@ UI_SMALL static void draw_menu(void)
                 int cur = i == ui.menu_sel;
                 uint16_t vc;
                 const char *v = mi_value(i, &vc);
+#if BOARD_SMK37
+                char k[4] = {'K', (char)('5' + r), 0, 0};
+#else
                 char k[4] = {'K', (char)('1' + r), 0, 0};
+#endif
                 cv_rect(4, y + 2, 4, MI_DY - 8, cur ? C_WHITE : TE_COL[r & 3u]);   /* the knob's colour */
                 xv = cv_text(14, y, &FONT_S, k, TE_COL[r & 3u]);
                 cv_text(xv + 6, y, &FONT_S, MI_NAME[i], cur ? C_WHITE : C_GRAY);
@@ -360,7 +364,12 @@ UI_SMALL static void menu_input(uint32_t pressed)
         enc_drop();
         return;
     }
+#if BOARD_SMK37
+    s = panel_enc(EN_SELECT) + ((pressed >> SMK_BTN_RIGHT) & 1u ? 1 : 0) - ((pressed >> SMK_BTN_LEFT) & 1u ? 1 : 0);
+    if (s != 0) {                                      /* the section before / after (stops at the ends) */
+#else
     if ((s = panel_enc(EN_SELECT)) != 0) {             /* the section before / after (stops at the ends) */
+#endif
         int32_t to = clamp((int32_t)sec + (s > 0 ? 1 : -1), 0, MS_COUNT - 1);
         if ((uint32_t)to != sec) {
             ui.menu_sel = MS_FIRST[to];

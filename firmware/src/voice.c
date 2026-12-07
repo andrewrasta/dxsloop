@@ -12,6 +12,14 @@
  * declicks it); one of the part's own is restarted in place. Extra UNISON
  * voices only start when there is room. The drum track has its own voices (drums.c). */
 static uint32_t vage;                                   /* voice ages: one clock for every part */
+#if BOARD_SMK37
+/* SMK-37 Pro performance wheels (main.c smk_wheels): pitch bend in 1/4096 semitone (+-G_BEND on the selected
+ * synth track), mod wheel 0..127 (a ~6 Hz triangle vibrato up to +-1 semitone on the selected synth track) */
+static volatile int32_t perf_bend;
+static volatile int16_t perf_bend14;
+static volatile uint8_t perf_modw;
+static uint32_t perf_vph;
+#endif
 /* engines that play recorded material (a position, not a phase): no phases kept or spread */
 static int eng_sampled(const engine_t *e) { (void)e; return 0; }   /* sloopDX: no sampled engine */
 static int32_t lfo_wave(track_t *t, uint32_t ph)
@@ -632,6 +640,15 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     t->bend_s = (int16_t)(t->bend_s + ((t->bend - t->bend_s) >> 2) + (t->bend > t->bend_s) - (t->bend < t->bend_s));
     bendq = ((int32_t)t->bend_s * clamp(song.g[G_BEND], 1, 12)) >> 1;   /* MIDI pitch bend (2.6): 1/4096 semitone,
                                                                          * gliding (a quarter of the way a block) */
+#if BOARD_SMK37
+    if (t == TSEL) {
+        int32_t tri = (int32_t)((perf_vph >> 15) & 0xFFFFu) - 0x8000;
+        if (perf_vph & 0x80000000u)
+            tri = -tri;
+        perf_vph += 19088743u;                   /* ~6 Hz per CTL block at 44.1 kHz */
+        bendq += perf_bend + ((tri * (int32_t)perf_modw) >> 10);
+    }
+#endif
     if (e->block)                                       /* the engine's per-part work (DRAWBAR: bars, rotor) */
         e->block(t);
     for (i = 0; i < NVOICE; i++) {

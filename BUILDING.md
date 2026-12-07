@@ -58,6 +58,15 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 `FM-1_919` and the version string `1.9 BETA` (`tools/build.py` adds BETA unless the release
 name has it); the package is `build/felucca-1.9.fwsc`. A plain build has the identity `FM-1_900`.
 
+For the M-VAVE SMK-37 (see [SMK37.md](SMK37.md)):
+
+```
+./build.sh smk37                  # build/sloopdx-smk37.fwsc (SMK-37 Pro)
+./build.sh smk37 elite            # build/sloopdx-smk37-elite.fwsc
+./build.sh smk37 mke              # build/sloopdx-smk37-mke.fwsc
+./build.sh smk37 all              # all three SMK-37 packages
+```
+
 Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`):
 
 | Flag | Default | |

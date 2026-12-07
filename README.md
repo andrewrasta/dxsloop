@@ -365,6 +365,7 @@ Something else? [Open an issue](../../issues): what you did, what you expected, 
 ## Documentation
 
 - [SLOOP.md](SLOOP.md) — the full manual (every page, layer, voice and kit)
+- [SMK37.md](SMK37.md) — building, installing and playing sloopDX on the M-VAVE SMK-37
 - [BUILDING.md](BUILDING.md) — building, build options and tests
 - [TODO.md](TODO.md) — open work
 - [web/EDITOR_PROTOCOL.md](web/EDITOR_PROTOCOL.md) — the editor's SysEx protocol
