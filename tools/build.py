@@ -337,7 +337,7 @@ def mmio_check():
 def main():
     global PRODUCT, VERSION, BOARD, APP_SLOT
     ap = argparse.ArgumentParser()
-    ap.add_argument("--release", metavar="X.Y", help="release build: identity FM-1_9XY, version string X.Y")
+    ap.add_argument("--release", metavar="X.Y", help="release build: identity FM-1_9XY, version string X.Y (X.Y.Z: a patch, the same identity)")
     ap.add_argument("--board", choices=sorted(BOARD_PREFIX), default=None,
                     help="target board: fm1 (default) or smk37 (default: $BOARD, else fm1)")
     ap.add_argument("--model", choices=sorted(MODELS), default=None,
@@ -360,10 +360,10 @@ def main():
         BOARD_PREFIX[BOARD] = BOARD_PREFIX[BOARD].replace(MODELS["pro"], MODELS[model])
         stem += "-" + model
     name = f"{stem}.fwsc"
-    if a.release:                   # one digit each: the identity has room for two
-        m = re.fullmatch(r"(\d)\.(\d)(-[A-Za-z0-9]+)?", a.release)
+    if a.release:                   # one digit each: the identity has room for two (a patch X.Y.Z keeps X.Y's identity)
+        m = re.fullmatch(r"(\d)\.(\d)(\.\d+)?(-[A-Za-z0-9]+)?", a.release)
         if not m:
-            raise SystemExit(f"--release {a.release}: use X.Y or X.Y-suffix, one digit each")
+            raise SystemExit(f"--release {a.release}: use X.Y, X.Y.Z or X.Y-suffix, one digit each for X and Y")
         PRODUCT = BOARD_PREFIX[BOARD] + m[1] + m[2]
         VERSION = "sloopDX " + (a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA")
         name = f"{stem}-{a.release}.fwsc"
