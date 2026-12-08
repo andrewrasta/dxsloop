@@ -129,7 +129,9 @@ RAMINL int fl_wait_ready(uint32_t max_us, uint32_t *took_us)
 
 /* the FM-1's flash: the Puya P25Q80 (0x856014); newer units from AliExpress carry a UC25HQ80 (0xB36014, 1 MiB, the same
  * generic SPI NOR commands – OberVave 3.3.1, Paul Nederhoed / John, 2026-11). Any other answer: RAM only, nothing written. */
+#ifndef FL_JEDEC_OK
 #define FL_JEDEC_OK(id) ((id) == 0x856014u || (id) == 0xB36014u)
+#endif
 
 static RAMFN uint32_t fl_jedec_ram(void)                 /* expect FL_JEDEC_OK */
 {
